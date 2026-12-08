@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Безпечний маршрут</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f2f5ee;
+            color: #18382f;
+            font: 17px/1.5 system-ui,sans-serif;
+        }
+
+        main {
+            max-width: 900px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .hero {
+            background: #173e35;
+            color: white;
+            padding: 32px;
+            border-radius: 26px;
+            margin: 20px 0;
+        }
+
+        h1 {
+            font-size: clamp(32px,6vw,58px);
+            line-height: 1.05;
+            margin: 12px 0;
+        }
+
+        h2 {
+            line-height: 1.2;
+        }
+
+        p {
+            margin: 10px 0;
+        }
+
+        .tag {
+            color: #e7c969;
+            font-weight: 700;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #dce5da;
+            border-radius: 24px;
+            padding: 24px;
+            margin: 18px 0;
+        }
+
+        .track {
+            height: 9px;
+            background: #e0e9df;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .track div {
+            height: 100%;
+            background: #397e63;
+            transition: width .3s;
+        }
+
+        .scene {
+            background: #e8f0e4;
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .scene svg {
+            width: 100px;
+            height: 100px;
+            flex-shrink: 0;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+            border: 0;
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-weight: 650;
+        }
+
+        #answers button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: #f6f8f3;
+            border: 2px solid #dce5da;
+            margin: 10px 0;
+            color: #18382f;
+        }
+
+        #answers button:hover:not(:disabled) {
+            border-color: #397e63;
+        }
+
+        #answers button:disabled {
+            cursor: default;
+        }
+
+        #answers .right {
+            background: #dcefe0;
+            border-color: #397e63;
+        }
+
+        #answers .wrong {
+            background: #fbe7df;
+            border-color: #a84a34;
+        }
+
+        .primary {
+            background: #173e35;
+            color: white;
+        }
+
+        .feedback {
+            padding: 16px;
+            background: #fff4d3;
+            border-radius: 12px;
+            margin: 16px 0;
+        }
+
+        .numbers {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 10px;
+        }
+
+        .numbers div {
+            background: #173e35;
+            color: white;
+            padding: 14px;
+            border-radius: 14px;
+            text-align: center;
+        }
+
+        .numbers strong {
+            display: block;
+            font-size: 30px;
+        }
+
+        .steps {
+            padding-left: 24px;
+        }
+
+        .steps li {
+            padding: 5px;
+        }
+
+        footer {
+            font-size: 13px;
+            color: #53675d;
+            margin: 24px 0;
+        }
+
+        button:focus-visible {
+            outline: 3px solid #d39b23;
+            outline-offset: 3px;
+        }
+
+        @media(max-width:480px) {
+            main {
+                padding: 14px;
+            }
+            .hero,.panel {
+                padding: 18px;
+            }
+            .scene svg {
+                width: 65px;
+                height: 65px;
+            }
+            .numbers div {
+                padding: 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+        <main>
+            <header>
+                <span>◈ БЕЗПЕЧНИЙ МАРШРУТ</span>
+                <span>Навчальний продукт</span>
+            </header>
+            <section class="hero">
+                <span class="tag">МІННА БЕЗПЕКА / 01</span>
+                <h1>Твій вибір.<br/>Твоя безпека.</h1>
+                <p>Три ситуації, у яких важливо не поспішати. Обери безпечну дію та дізнайся, чому вона правильна.</p>
+            </section>
+            <section class="panel" id="game">
+                <div id="meta"></div>
+                <div class="track">
+                    <div id="bar"></div>
+                </div>
+                <h2 id="heading"></h2>
+                <div class="scene">
+                    <svg aria-hidden="true" viewBox="0 0 100 100"><rect fill="#c9dfcb" height="92" rx="18" width="92" x="4" y="4"></rect><path d="M50 17L85 78H15Z" fill="#f4ce65" stroke="#173e35" stroke-width="4"></path><path d="M50 37v19" stroke="#173e35" stroke-linecap="round" stroke-width="6"></path><circle cx="50" cy="67" fill="#173e35" r="3.5"></circle></svg>
+                    <p id="scenario"></p>
+                </div>
+                <div id="answers"></div>
+                <div class="feedback" hidden="" id="feedback" role="status"></div>
+                <button class="primary" hidden="" id="next">Далі →</button>
+            </section>
+            <section class="panel">
+                <h2>Запам’ятай 5 кроків</h2>
+                <ol class="steps">
+                    <li><b>Зупинись.</b> Не панікуй, оціни ситуацію.</li>
+                    <li><b>Не торкайся.</b> Не переміщуй предмет.</li>
+                    <li><b>Відійди.</b> Тим самим шляхом, яким прийшов.</li>
+                    <li><b>Повідом.</b> З безпечної відстані зателефонуй до служб.</li>
+                    <li><b>Чекай.</b> На безпечній відстані дочекайся фахівців, попередь інших.</li>
+                </ol>
+                <h2>Екстрені служби України</h2>
+                <div class="numbers">
+                    <div>
+                        <strong>101</strong>
+                        ДСНС
+                    </div>
+                    <div>
+                        <strong>102</strong>
+                        Поліція
+                    </div>
+                    <div>
+                        <strong>112</strong>
+                        Єдиний номер
+                    </div>
+                </div>
+                <p>Відсутність попереджувальних знаків не означає, що місцевість безпечна.</p>
+            </section>
+            <footer>
+                Джерело правил: навчальна презентація «Мінна безпека. Теорія і практика», алгоритм 5 кроків. 
+                <a href="https://dsns.gov.ua/">ДСНС України</a>
+                . Сценарії умовні, без реальних фото.
+            </footer>
+        </main>
+
+    <script>
+        const scenarios = [
+            {
+                title: '01 / Прогулянка в лісі',
+                text: 'Під час прогулянки стежкою ти помічаєш незнайомий предмет у траві. Як діяти?',
+                options: [
+                    'Підійти ближче та оглянути предмет',
+                    'Зупинитися, не торкатися, повернутися своїм шляхом і повідомити служби',
+                    'Перемістити предмет зі стежки'
+                ],
+                correct: 1,
+                why: 'Не наближайся до підозрілого предмета. Повернися тим самим шляхом і з безпечної відстані повідом 101, 102 або 112.'
+            },
+            {
+                title: '02 / Знахідка молодшого брата',
+                text: 'Молодший брат помітив незнайому металеву річ і хоче її підняти. Що ти скажеш?',
+                options: [
+                    'Не чіпай! Відійдімо назад своїм шляхом і повідомимо дорослих та служби',
+                    'Принеси її додому',
+                    'Спробуй перевірити, що це'
+                ],
+                correct: 0,
+                why: 'Спокійно попередь дитину, щоб вона не торкалася знахідки. Відійдіть тим самим шляхом і повідомте служби з безпечної відстані.'
+            },
+            {
+                title: '03 / Знак біля дороги',
+                text: 'На узбіччі ти бачиш червоний знак мінної небезпеки. Друзі пропонують скоротити шлях через цю ділянку.',
+                options: [
+                    'Пройти за знак, якщо нічого не видно',
+                    'Обійти знак через траву',
+                    'Не заходити за знак, повернутися назад і повідомити служби'
+                ],
+                correct: 2,
+                why: 'Не заходь на позначену небезпечну територію. Повернися своїм шляхом, попередь друзів і повідом служби з безпечної відстані.'
+            }
+        ];
+
+        let i = 0;
+        let score = 0;
+        let locked = false;
+
+        function $(id) {
+            return document.getElementById(id);
+        }
+
+        function render() {
+            locked = false;
+            let s = scenarios[i];
+
+            $('meta').textContent = `Ситуація ${i + 1} з 3 · Бали: ${score}`;
+            $('bar').style.width = (i / 3 * 100) + '%';
+            $('heading').textContent = s.title;
+            $('scenario').textContent = s.text;
+            $('answers').replaceChildren();
+            $('feedback').hidden = true;
+            $('next').hidden = true;
+
+            s.options.forEach((o, n) => {
+                let b = document.createElement('button');
+                b.textContent = String.fromCharCode(65 + n) + '. ' + o;
+                b.onclick = () => answer(n);
+                $('answers').append(b);
+            });
+        }
+
+        function answer(n) {
+            if (locked) {
+                return;
+            }
+
+            locked = true;
+            let s = scenarios[i];
+            let ok = n === s.correct;
+
+            if (ok) {
+                score++;
+            }
+
+            [...$('answers').children].forEach((b, k) => {
+                b.disabled = true;
+
+                if (k === s.correct) {
+                    b.className = 'right';
+                } else if (k === n) {
+                    b.className = 'wrong';
+                }
+            });
+
+            $('feedback').textContent = (ok ? 'Правильно! ' : 'Цей вибір небезпечний. ') + s.why;
+            $('feedback').hidden = false;
+            $('meta').textContent = `Ситуація ${i + 1} з 3 · Бали: ${score}`;
+            $('bar').style.width = ((i + 1) / 3 * 100) + '%';
+            $('next').textContent = i === 2 ? 'Побачити результат' : 'Далі →';
+            $('next').hidden = false;
+        }
+
+        $('next').onclick = () => {
+            if (i < 2) {
+                i++;
+                render();
+            } else {
+                $('game').innerHTML = `
+                    <h2>Маршрут завершено</h2>
+                    <p style="font-size:48px;font-weight:800;margin:0">${score} / 3</p>
+                    <p>${score === 3 ? 'Ти правильно обрав безпечні дії в усіх ситуаціях.' : 'Повтори правила нижче та спробуй ще раз.'} Пам’ятай: у реальному житті головне не бали, а безпека.</p>
+                    <button class="primary" onclick="location.reload()">Пройти ще раз</button>
+                `;
+            }
+        };
+
+        render();
+    </script>
+</body>
+</html>
